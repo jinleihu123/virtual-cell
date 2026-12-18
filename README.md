@@ -4,9 +4,24 @@
 
 ## 运行方式
 
+- **在线访问**：https://jinleihu123.github.io/virtual-cell/ ，电脑和手机都能直接打开，不需要任何环境。
 - **直接打开**：双击 `index.html`，用 Chrome / Edge 打开即可，不需要安装任何东西。
 - **本地服务器**（手机访问时用）：在项目目录执行 `python -m http.server 8000`，电脑访问 `http://localhost:8000`，同一局域网下的手机访问 `http://<电脑的局域网 IP>:8000`。
 - 页面使用普通脚本而非 ES module，`file://` 协议下也能正常运行。
+
+### 源码仓库与更新
+
+- 仓库地址：https://github.com/jinleihu123/virtual-cell
+- 线上页面由 GitHub Pages 从 `main` 分支根目录发布（Settings → Pages → Deploy from a branch）。
+- 改完代码后推送即可更新线上页面：
+
+  ```bash
+  git add .
+  git commit -m "说明这次改了什么"
+  git push
+  ```
+
+  推送后 1–2 分钟线上自动更新。
 
 ## 目录结构
 
