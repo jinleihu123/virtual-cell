@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>虚拟细胞 · 交互式探索</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="intro" class="intro" role="button" tabindex="0" aria-label="点击开始探索">
+    <img class="intro-logo" src="logo.jpg" alt="SJTU-Software 队徽">
+    <h2 id="intro-title" class="intro-title" aria-label="探索真核动物细胞">
+      <span style="--i:0; --c1:#2ec7ff; --c2:#3b92e3">探</span>
+      <span style="--i:1; --c1:#3b92e3; --c2:#096cc8">索</span>
+      <span style="--i:2; --c1:#096cc8; --c2:#6c53c9">真</span>
+      <span style="--i:3; --c1:#6c53c9; --c2:#b46ad6">核</span>
+      <span style="--i:4; --c1:#b46ad6; --c2:#f08db2">动</span>
+      <span style="--i:5; --c1:#f08db2; --c2:#f2b0c5">物</span>
+      <span style="--i:6; --c1:#2a74d6; --c2:#3b92e3">细</span>
+      <span style="--i:7; --c1:#7a57c9; --c2:#9e67d9">胞</span>
+    </h2>
+    <p id="intro-hint" class="intro-hint">点击任意处开始</p>
+  </div>
+
+  <header class="site-header">
+    <div class="header-top">
+      <div class="title-group">
+        <h1 class="title">虚拟动物细胞</h1>
+        <p class="title-en">Virtual Animal Cell</p>
+      </div>
+      <img class="header-logo" src="logo.jpg" alt="SJTU-Software 队徽">
+    </div>
+    <p class="subtitle">点击细胞中的任意结构，查看它的功能，以及它和哪些细胞器一起协作</p>
+  </header>
+
+  <main class="layout">
+    <section class="stage" aria-label="细胞示意图">
+      <div class="viewport">
+      <svg id="cell" viewBox="0 0 800 600" role="group" aria-label="动物细胞示意图">
+        <defs>
+          <radialGradient id="cytoGrad" cx="45%" cy="40%" r="70%">
+            <stop offset="0%" stop-color="#fffaf0"/>
+            <stop offset="100%" stop-color="#f9e3c8"/>
+          </radialGradient>
+          <radialGradient id="cytoGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="nucleusGrad" cx="36%" cy="30%" r="78%">
+            <stop offset="0%" stop-color="#a59bf0"/>
+            <stop offset="55%" stop-color="#7c6fd6"/>
+            <stop offset="100%" stop-color="#5f50bd"/>
+          </radialGradient>
+          <linearGradient id="mitoOuter" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#dd4f40"/>
+            <stop offset="100%" stop-color="#a12d1e"/>
+          </linearGradient>
+          <linearGradient id="mitoInner" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fbb3a4"/>
+            <stop offset="100%" stop-color="#e8716a"/>
+          </linearGradient>
+          <radialGradient id="lysoGrad" cx="34%" cy="30%" r="80%">
+            <stop offset="0%" stop-color="#a5e594"/>
+            <stop offset="100%" stop-color="#4f9f40"/>
+          </radialGradient>
+          <linearGradient id="centroA" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#4a94e0"/>
+            <stop offset="100%" stop-color="#2466b0"/>
+          </linearGradient>
+          <linearGradient id="centroB" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#86c0f5"/>
+            <stop offset="100%" stop-color="#4a94e0"/>
+          </linearGradient>
+          <clipPath id="cytoClip">
+            <path d="M400,60 C520,55 640,110 690,200 C735,285 730,390 660,460 C590,530 480,545 380,540 C280,535 170,500 120,420 C70,340 75,230 130,160 C185,90 280,65 400,60 Z"/>
+          </clipPath>
+        </defs>
+
+        <path class="cytoplasm"
+              d="M400,60 C520,55 640,110 690,200 C735,285 730,390 660,460 C590,530 480,545 380,540 C280,535 170,500 120,420 C70,340 75,230 130,160 C185,90 280,65 400,60 Z"
+              fill="url(#cytoGrad)"/>
+
+        <g clip-path="url(#cytoClip)" pointer-events="none">
+          <ellipse cx="300" cy="185" rx="250" ry="160" fill="url(#cytoGlow)"/>
+        </g>
+
+        <g class="organelle" id="membrane" data-id="membrane" tabindex="0" role="button" aria-label="细胞膜">
+          <path d="M400,60 C520,55 640,110 690,200 C735,285 730,390 660,460 C590,530 480,545 380,540 C280,535 170,500 120,420 C70,340 75,230 130,160 C185,90 280,65 400,60 Z"
+                fill="none" stroke="transparent" stroke-width="34"/>
+          <path d="M400,60 C520,55 640,110 690,200 C735,285 730,390 660,460 C590,530 480,545 380,540 C280,535 170,500 120,420 C70,340 75,230 130,160 C185,90 280,65 400,60 Z"
+                fill="none" stroke="#f0a35e" stroke-width="14"/>
+        </g>
+
+        <g class="organelle" id="nucleus" data-id="nucleus" tabindex="0" role="button" aria-label="细胞核">
+          <circle cx="320" cy="285" r="88" fill="url(#nucleusGrad)"/>
+          <circle cx="320" cy="285" r="88" fill="none" stroke="#5a4bb8" stroke-width="6"/>
+          <circle cx="345" cy="262" r="26" fill="#4f41a8"/>
+          <path d="M265,300 q20,-18 40,0 t40,0" fill="none" stroke="#c3bbf5" stroke-width="3" stroke-linecap="round"/>
+          <path d="M270,330 q18,14 36,0 t36,0" fill="none" stroke="#c3bbf5" stroke-width="3" stroke-linecap="round"/>
+        </g>
+
+        <g class="organelle" id="er" data-id="er" tabindex="0" role="button" aria-label="内质网">
+          <circle cx="320" cy="285" r="106" fill="none" stroke="#3fa7a3" stroke-width="10" stroke-linecap="round"
+                  stroke-dasharray="259 9999" transform="rotate(-70 320 285)"/>
+          <circle cx="320" cy="285" r="120" fill="none" stroke="#3fa7a3" stroke-width="10" stroke-linecap="round"
+                  stroke-dasharray="293 9999" transform="rotate(-70 320 285)"/>
+          <circle cx="320" cy="285" r="134" fill="none" stroke="#3fa7a3" stroke-width="10" stroke-linecap="round"
+                  stroke-dasharray="327 9999" transform="rotate(-70 320 285)"/>
+          <circle cx="320" cy="285" r="106" fill="none" stroke="#7cc9c5" stroke-width="10" stroke-linecap="round"
+                  stroke-dasharray="111 9999" transform="rotate(160 320 285)"/>
+          <circle cx="320" cy="285" r="120" fill="none" stroke="#7cc9c5" stroke-width="10" stroke-linecap="round"
+                  stroke-dasharray="126 9999" transform="rotate(160 320 285)"/>
+        </g>
+
+        <g class="organelle" id="golgi" data-id="golgi" tabindex="0" role="button" aria-label="高尔基体">
+          <circle cx="480" cy="340" r="70" fill="none" stroke="#e879a0" stroke-width="11" stroke-linecap="round"
+                  stroke-dasharray="73 9999" transform="rotate(-30 480 340)"/>
+          <circle cx="480" cy="340" r="86" fill="none" stroke="#e879a0" stroke-width="11" stroke-linecap="round"
+                  stroke-dasharray="90 9999" transform="rotate(-30 480 340)"/>
+          <circle cx="480" cy="340" r="102" fill="none" stroke="#e879a0" stroke-width="11" stroke-linecap="round"
+                  stroke-dasharray="107 9999" transform="rotate(-30 480 340)"/>
+          <circle cx="480" cy="340" r="118" fill="none" stroke="#e879a0" stroke-width="11" stroke-linecap="round"
+                  stroke-dasharray="124 9999" transform="rotate(-30 480 340)"/>
+          <circle cx="505" cy="330" r="8" fill="#e879a0"/>
+          <circle cx="615" cy="300" r="9" fill="#e879a0"/>
+          <circle cx="628" cy="348" r="7" fill="#e879a0"/>
+          <circle cx="520" cy="268" r="8" fill="#e879a0"/>
+        </g>
+
+        <g class="organelle" id="mitochondrion" data-id="mitochondrion" tabindex="0" role="button" aria-label="线粒体">
+          <g transform="translate(190,180) rotate(-35)">
+            <ellipse rx="46" ry="22" fill="url(#mitoOuter)"/>
+            <ellipse rx="40" ry="16" fill="url(#mitoInner)"/>
+            <path d="M-34,0 q5,-13 10,0 t10,0 t10,0 t10,0 t10,0 t10,0" fill="none" stroke="#b03a2e" stroke-width="3"/>
+          </g>
+          <g transform="translate(610,170) rotate(30)">
+            <ellipse rx="46" ry="22" fill="url(#mitoOuter)"/>
+            <ellipse rx="40" ry="16" fill="url(#mitoInner)"/>
+            <path d="M-34,0 q5,-13 10,0 t10,0 t10,0 t10,0 t10,0 t10,0" fill="none" stroke="#b03a2e" stroke-width="3"/>
+          </g>
+          <g transform="translate(200,430) rotate(25)">
+            <ellipse rx="44" ry="21" fill="url(#mitoOuter)"/>
+            <ellipse rx="38" ry="15" fill="url(#mitoInner)"/>
+            <path d="M-32,0 q5,-12 10,0 t10,0 t10,0 t10,0 t10,0 t10,0" fill="none" stroke="#b03a2e" stroke-width="3"/>
+          </g>
+        </g>
+
+        <g class="organelle" id="lysosome" data-id="lysosome" tabindex="0" role="button" aria-label="溶酶体">
+          <circle cx="430" cy="120" r="26" fill="url(#lysoGrad)"/>
+          <circle cx="421" cy="112" r="5" fill="#2f7a2a"/>
+          <circle cx="440" cy="126" r="4" fill="#2f7a2a"/>
+          <circle cx="428" cy="133" r="3" fill="#2f7a2a"/>
+          <circle cx="620" cy="430" r="22" fill="url(#lysoGrad)"/>
+          <circle cx="613" cy="424" r="4" fill="#2f7a2a"/>
+          <circle cx="628" cy="436" r="4" fill="#2f7a2a"/>
+          <circle cx="330" cy="470" r="20" fill="url(#lysoGrad)"/>
+          <circle cx="324" cy="464" r="4" fill="#2f7a2a"/>
+          <circle cx="337" cy="475" r="3" fill="#2f7a2a"/>
+        </g>
+
+        <g class="organelle" id="centrosome" data-id="centrosome" tabindex="0" role="button" aria-label="中心体">
+          <g transform="translate(485,205)">
+            <rect x="-16" y="-8" width="32" height="16" rx="4" fill="url(#centroA)"/>
+            <rect x="-8" y="-16" width="16" height="32" rx="4" fill="url(#centroB)"/>
+          </g>
+        </g>
+
+        <g class="organelle" id="ribosome" data-id="ribosome" tabindex="0" role="button" aria-label="核糖体">
+          <circle cx="356.3" cy="185.4" r="3.4"/>
+          <circle cx="388.1" cy="203.8" r="3.4"/>
+          <circle cx="411.8" cy="232.0" r="3.4"/>
+          <circle cx="424.4" cy="266.6" r="3.4"/>
+          <circle cx="424.4" cy="303.4" r="3.4"/>
+          <circle cx="411.8" cy="338.0" r="3.4"/>
+          <circle cx="388.1" cy="366.2" r="3.4"/>
+          <circle cx="356.3" cy="384.6" r="3.4"/>
+          <circle cx="361.0" cy="172.2" r="3.4"/>
+          <circle cx="397.1" cy="193.1" r="3.4"/>
+          <circle cx="423.9" cy="225.0" r="3.4"/>
+          <circle cx="438.2" cy="264.2" r="3.4"/>
+          <circle cx="438.2" cy="305.8" r="3.4"/>
+          <circle cx="423.9" cy="345.0" r="3.4"/>
+          <circle cx="397.1" cy="376.9" r="3.4"/>
+          <circle cx="361.0" cy="397.8" r="3.4"/>
+          <circle cx="365.8" cy="159.1" r="3.4"/>
+          <circle cx="406.1" cy="182.4" r="3.4"/>
+          <circle cx="436.0" cy="218.0" r="3.4"/>
+          <circle cx="452.0" cy="261.7" r="3.4"/>
+          <circle cx="452.0" cy="308.3" r="3.4"/>
+          <circle cx="436.0" cy="352.0" r="3.4"/>
+          <circle cx="406.1" cy="387.6" r="3.4"/>
+          <circle cx="365.8" cy="410.9" r="3.4"/>
+          <circle cx="270" cy="125" r="3.4"/>
+          <circle cx="320" cy="110" r="3.4"/>
+          <circle cx="375" cy="105" r="3.4"/>
+          <circle cx="140" cy="290" r="3.4"/>
+          <circle cx="165" cy="330" r="3.4"/>
+          <circle cx="150" cy="370" r="3.4"/>
+          <circle cx="400" cy="480" r="3.4"/>
+          <circle cx="450" cy="470" r="3.4"/>
+          <circle cx="280" cy="500" r="3.4"/>
+          <circle cx="660" cy="300" r="3.4"/>
+          <circle cx="680" cy="340" r="3.4"/>
+          <circle cx="640" cy="250" r="3.4"/>
+          <circle cx="560" cy="480" r="3.4"/>
+          <circle cx="500" cy="490" r="3.4"/>
+        </g>
+
+        <g id="transport" class="transport"></g>
+      </svg>
+      </div>
+
+      <div class="view-controls" role="group" aria-label="视图控制">
+        <button id="view-zoom-in" class="view-btn" type="button">放大</button>
+        <button id="view-zoom-out" class="view-btn" type="button">缩小</button>
+        <button id="view-rotate" class="view-btn" type="button">旋转</button>
+        <button id="view-reset" class="view-btn" type="button">复位</button>
+      </div>
+    </section>
+
+    <div class="side">
+    <aside class="panel">
+      <div class="mode-bar">
+        <div class="mode-switch" role="group" aria-label="模式">
+          <button id="mode-explore" class="mode-btn is-active" type="button">探索</button>
+          <button id="mode-quiz" class="mode-btn" type="button">测验</button>
+        </div>
+      </div>
+
+      <p id="panel-error" class="panel-error" role="alert" hidden></p>
+
+      <div id="panel-empty" class="panel-empty">
+        <p class="empty-title">还没有选中结构</p>
+        <p>点击左侧细胞图中的任意细胞器，或点下面的名称开始探索。</p>
+      </div>
+
+      <div id="panel-content" class="panel-content" hidden>
+        <h2 id="p-name"></h2>
+        <p id="p-en" class="en"></p>
+        <p id="p-tagline" class="tagline"></p>
+        <details>
+          <summary>展开细节</summary>
+          <p id="p-detail"></p>
+        </details>
+        <div class="partners">
+          <h3>与它协作的结构</h3>
+          <div id="p-partners" class="chips"></div>
+        </div>
+      </div>
+
+      <div id="quiz" class="quiz" hidden>
+        <div class="quiz-length" role="group" aria-label="题量">
+          <button class="length-btn is-active" type="button" data-length="8">全部 8 题</button>
+          <button class="length-btn" type="button" data-length="5">随机 5 题</button>
+        </div>
+        <p id="quiz-progress" class="quiz-progress"></p>
+        <p id="quiz-question" class="quiz-question"></p>
+        <div id="quiz-options" class="quiz-options"></div>
+        <div id="quiz-feedback" class="quiz-feedback" hidden>
+          <p id="quiz-feedback-main"></p>
+          <p id="quiz-feedback-extra" hidden></p>
+        </div>
+        <button id="quiz-next" class="quiz-next" type="button" hidden>下一题</button>
+      </div>
+
+      <div id="all-structures" class="all-structures">
+        <h3>全部结构</h3>
+        <div id="chips" class="chips"></div>
+      </div>
+    </aside>
+
+    <section class="ask-card" aria-label="向细胞提问">
+      <h2 class="ask-title">向细胞提问</h2>
+      <div id="ask-log" class="ask-log" aria-live="polite"></div>
+      <div id="ask-suggest" class="ask-suggest"></div>
+      <form id="ask-form" class="ask-form">
+        <input id="ask-input" class="ask-input" type="text" placeholder="向细胞提问…" autocomplete="off">
+        <button class="ask-send" type="submit">发送</button>
+      </form>
+    </section>
+    </div>
+  </main>
+
+  <script src="cell.js"></script>
+</body>
+</html>
