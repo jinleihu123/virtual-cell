@@ -531,6 +531,82 @@ details p {
   transition: opacity 0.25s, filter 0.25s;
 }
 
+/* 细胞是活的：除细胞膜外的结构各自轻微浮动，细胞核、内质网和核糖体同相位，附着关系不会散开 */
+.organelle:not(#membrane) {
+  animation: organelle-float var(--dur, 6s) ease-in-out var(--delay, 0s) infinite;
+}
+
+#nucleus,
+#er,
+#ribosome {
+  --dx: 2px;
+  --dy: -3px;
+  --dur: 7s;
+  --delay: 0s;
+}
+
+#golgi {
+  --dx: -3px;
+  --dy: 2px;
+  --dur: 6.2s;
+  --delay: -1.5s;
+}
+
+#mitochondrion {
+  --dx: 3px;
+  --dy: 3px;
+  --dur: 5.4s;
+  --delay: -2.6s;
+}
+
+#lysosome {
+  --dx: -2px;
+  --dy: -3px;
+  --dur: 6.8s;
+  --delay: -4s;
+}
+
+#centrosome {
+  --dx: 2px;
+  --dy: 3px;
+  --dur: 5.9s;
+  --delay: -3.1s;
+}
+
+@keyframes organelle-float {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  50% {
+    transform: translate(var(--dx, 0px), var(--dy, 0px));
+  }
+}
+
+/* 细胞质里缓慢漂移的小颗粒，裁剪在细胞形状内 */
+.cyto-particles circle {
+  fill: #e0a56b;
+  animation: cyto-drift var(--dur) ease-in-out var(--delay) infinite alternate;
+}
+
+@keyframes cyto-drift {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0.25;
+  }
+
+  50% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: translate(calc(var(--dx) * -0.5), calc(var(--dy) * 0.6));
+    opacity: 0.3;
+  }
+}
+
 .organelle:focus {
   outline: none;
 }
@@ -559,6 +635,18 @@ details p {
   fill: #ffd23f;
   stroke: #b45309;
   stroke-width: 1.5;
+}
+
+/* ATP 用星形，和囊泡的圆形区分开 */
+.energy {
+  pointer-events: none;
+  filter: drop-shadow(0 0 5px rgba(255, 176, 32, 0.85));
+}
+
+.energy path {
+  fill: #ffb020;
+  stroke: #b45309;
+  stroke-width: 1;
 }
 
 .intro {
@@ -646,6 +734,13 @@ details p {
 
 .intro-lock {
   overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .organelle,
+  .cyto-particles circle {
+    animation: none;
+  }
 }
 
 @media (max-width: 860px) {

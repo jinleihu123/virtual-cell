@@ -162,11 +162,18 @@ function select(id) {
   } else {
     stopTransport();
   }
+
+  if (id === 'mitochondrion') {
+    playEnergy();
+  } else {
+    stopEnergy();
+  }
 }
 
 function clearSelection() {
   clearError();
   stopTransport();
+  stopEnergy();
   svg.classList.remove('has-selection');
   svg.querySelectorAll('.organelle').forEach((el) => el.classList.remove('is-active'));
   chipList.querySelectorAll('.chip').forEach((chip) => chip.classList.remove('is-active'));
@@ -213,6 +220,19 @@ function clearError() {
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const transportLayer = document.getElementById('transport');
+const energyLayer = document.getElementById('energy');
+
+// 二次贝塞尔曲线上进度 t（0→1）处的坐标
+function pointOnCurve(route, t) {
+  const u = 1 - t;
+  const [x0, y0] = route.start;
+  const [cx, cy] = route.control;
+  const [x1, y1] = route.end;
+  return [
+    u * u * x0 + 2 * u * t * cx + t * t * x1,
+    u * u * y0 + 2 * u * t * cy + t * t * y1
+  ];
+}
 
 // 两段贝塞尔曲线：内质网 → 高尔基体顺面 → 细胞膜
 const TRANSPORT_ROUTES = [
@@ -259,12 +279,9 @@ function playTransport() {
         continue;
       }
       pending = true;
-      const u = 1 - t;
-      const [x0, y0] = vesicle.route.start;
-      const [cx, cy] = vesicle.route.control;
-      const [x1, y1] = vesicle.route.end;
-      vesicle.circle.setAttribute('cx', (u * u * x0 + 2 * u * t * cx + t * t * x1).toFixed(1));
-      vesicle.circle.setAttribute('cy', (u * u * y0 + 2 * u * t * cy + t * t * y1).toFixed(1));
+      const [x, y] = pointOnCurve(vesicle.route, t);
+      vesicle.circle.setAttribute('cx', x.toFixed(1));
+      vesicle.circle.setAttribute('cy', y.toFixed(1));
       vesicle.circle.setAttribute('opacity', Math.min(1, t / 0.15, (1 - t) / 0.2).toFixed(2));
     }
     if (pending) {
@@ -275,6 +292,66 @@ function playTransport() {
   }
 
   transportFrame = requestAnimationFrame(tick);
+}
+
+// 线粒体合成的 ATP 送往耗能的结构：细胞核、内质网、细胞膜
+const ENERGY_ROUTES = [
+  { start: [190, 180], control: [205, 215], end: [252, 230] },
+  { start: [610, 170], control: [575, 250], end: [456, 288] },
+  { start: [610, 170], control: [650, 150], end: [690, 200] },
+  { start: [200, 430], control: [160, 470], end: [122, 420] }
+];
+const ATP_SHAPE = 'M0,-7 L1.8,-1.8 L7,0 L1.8,1.8 L0,7 L-1.8,1.8 L-7,0 L-1.8,-1.8 Z';
+const ATP_COUNT = 3;
+const ATP_STAGGER = 400;
+const ATP_DURATION = 1700;
+let energyFrame = 0;
+
+function stopEnergy() {
+  cancelAnimationFrame(energyFrame);
+  energyLayer.replaceChildren();
+}
+
+function playEnergy() {
+  stopEnergy();
+  const sparks = [];
+  ENERGY_ROUTES.forEach((route) => {
+    for (let i = 0; i < ATP_COUNT; i++) {
+      const star = document.createElementNS(SVG_NS, 'path');
+      star.setAttribute('d', ATP_SHAPE);
+      star.setAttribute('opacity', '0');
+      energyLayer.append(star);
+      sparks.push({ star, route, delay: i * ATP_STAGGER });
+    }
+  });
+
+  const startedAt = performance.now();
+
+  function tick(now) {
+    let pending = false;
+    for (const spark of sparks) {
+      const t = (now - startedAt - spark.delay) / ATP_DURATION;
+      if (t < 0) {
+        pending = true;
+        continue;
+      }
+      if (t >= 1) {
+        spark.star.setAttribute('opacity', '0');
+        continue;
+      }
+      pending = true;
+      const [x, y] = pointOnCurve(spark.route, t);
+      spark.star.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      spark.star.setAttribute('opacity', Math.min(1, t / 0.15, (1 - t) / 0.2).toFixed(2));
+    }
+    if (pending) {
+      energyFrame = requestAnimationFrame(tick);
+    } else {
+      stopEnergy();
+    }
+  }
+
+  energyFrame = requestAnimationFrame(tick);
 }
 
 function applyHash() {
